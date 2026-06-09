@@ -1,4 +1,4 @@
-#Last updated: Oct 23, 2024 by KCheng
+#Last updated: June 8, 2026 by KCheng
 
 #READ ME
 #This code is used to interpret fiber data based on user-defined arguments (thresholding etc.)
@@ -38,17 +38,17 @@ library(broom)
 xlstart_row <- 6 # NEEDINPUT, choose starting row
 
 DNA_thres_a <- 100 # NEEDINPUT, choose DNA threshold
-tract_thres_b <- 200 # NEEDINPUT, choose tract threshold
-prot1_thres_c <- 200 # NEED INPUT, choose protein 1 threshold
-prot2_thres_d <- 200 # NEED INPUT, choose protein 2 threshold
+tract_thres_b <- 300 # NEEDINPUT, choose tract threshold
+prot1_thres_c <- 400 # NEED INPUT, choose protein 1 threshold
+prot2_thres_d <- 300 # NEED INPUT, choose protein 2 threshold
 
 Smooth_it_1 <- 3 # NEED INPUT, choose smoothing value for DNA 
 Smooth_it_2 <- 3 # NEED INPUT, choose smoothing value for tracts
-Smooth_it_3 <- 6 # NEED INPUT, choose smoothing value for protein 1
-Smooth_it_4 <- 6 # NEED INPUT, choose smoothing value for protein 2
+Smooth_it_3 <- 4 # NEED INPUT, choose smoothing value for protein 1
+Smooth_it_4 <- 4 # NEED INPUT, choose smoothing value for protein 2
 
-unrep_fork <- 2 # NEED INPUT, choose a the amount of unreplicated pixels that would be included in the fork
-rep_fork <- 2 # NEED INPUT, choose a the amount of replicated pixels that would be included in the fork
+unrep_fork <- 10 # NEED INPUT, choose a the amount of unreplicated pixels that would be included in the fork
+rep_fork <- 10 # NEED INPUT, choose a the amount of replicated pixels that would be included in the fork
 
 #NOTE: These are your bins, if you want to group different sheets (eg. replicates), you can do so here! If you don't want to set bins or you have less than 6 bins, use "NA" to fill the rest of the inputs bins.
 bin_1 <- 'wt' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
@@ -59,14 +59,14 @@ bin_5 <- 'na' #NEED INPUT, if you want to bin your experiments, input a keyword 
 #bin_6 <- "more bins?" #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
 
 outfilename <- "Output file.xlsx" # NEED INPUT, choose output file name
-output_folder <- "C:/Users/Keren/Desktop/Output_Folder" # NEED INPUT, choose the folder path to store all outputs +add an "/Output_Folder" at the end
+output_folder <- "C:/Users/path/Desktop/Output_Folder" # NEED INPUT, choose the folder path to store all outputs +add an "/Output_Folder" at the end
 dir.create(output_folder, showWarnings = FALSE) # Create the output folder if it doesn't exist
 outfile <- file.path(output_folder, outfilename)
 
 #NOTE: This is your upper limits for plots. Adding user inputs for the below would work the best after you run the code with your desired threshold and smoothing. Use "NA" if you don't want to set a limit.
 scatter_plot_ymax <- NA  #NEED INPUT, add an upper limit for the individual sheet scatter plot of initial pixel intensity in PART 3
-ind_coloc_p_ymax <-NA  #NEED INPUT, add an upper limit for the individual sheet bar graph of protein co-localization (column 3 and 4 co-localization to tract) in PART 5
-bin_coloc_p_ymax <- NA  #NEED INPUT, add an upper limit for the binned bar graph of protein co-localization in REF 10.5
+ind_coloc_p_ymax <- 100  #NEED INPUT, add an upper limit for the individual sheet bar graph of protein co-localization (column 3 and 4 co-localization to tract) in PART 5
+bin_coloc_p_ymax <- 100  #NEED INPUT, add an upper limit for the binned bar graph of protein co-localization in REF 10.5
 ind_tract_ymax <- NA  #NEED INPUT, add an upper limit for the individual violin plot of tract lengths in REF 7.5
 bin_tract_ymax <-NA  #NEED INPUT, add an upper limit for the binned bar graph of tract lengths in REF 7.5
 
@@ -138,7 +138,8 @@ for (sheet in file_name) {
           plot.subtitle = element_text(size = 25),
           axis.title.x = element_text(size = 25),
           axis.title.y = element_text(size = 25),
-          axis.text = element_text(size = 20),      
+          axis.text = element_text(size = 20),  
+          axis.text.x = element_text(margin = margin(0, 0.5, 0, 0.5, "cm")),    
           legend.key.size = unit(1.5, 'cm'),
           legend.text = element_text(size = 18), 
           legend.title = element_text(size = 18),
@@ -422,7 +423,7 @@ for (sheet in file_name) {
   fork_result[[col2_name]][is.na(fork_result[[col2_name]])] <- "|"
   
   
-  ### PART 9- Determining protein co-localization with forks and tracts! ###
+  ### PART 9- Determining protein co-localization to forks and tracts! ###
   
   coloc_protein <- function(protein_channel, col2, col1) {
     if (is.na(protein_channel) || is.na(col2)) {
@@ -459,7 +460,7 @@ for (sheet in file_name) {
   count_coloc_occurrences <- function(column) {
     unrep_region_count <- sum(column == "COLO UNR REGION", na.rm = TRUE)
     tract_count <- sum(column == "COLO TRACT", na.rm = TRUE)
-    fork_count <- sum(column %in% c("COLO UNR FORK", "COLO R FORK", "FORK"), na.rm = TRUE)
+    fork_count <- sum(column %in% c("COLO UNR FORK", "COLO R FORK", "COLO FORK"), na.rm = TRUE)
     c(COLO_UNR_REGION = unrep_region_count, COLO_TRACT = tract_count, FORKS = fork_count)
   }
   
@@ -467,7 +468,7 @@ for (sheet in file_name) {
   coloc_col4 <- count_coloc_occurrences(fork_result[[4]])
   
   coloc_df <- data.frame(
-    Region = c("COLO UNR REGION", "COLO TRACT", "FORKS"),
+    Region = c("1.COLO UNR REGION","3.COLO TRACT", "2. FORKS"), #temporary fix for order?
     Column3 = as.numeric(coloc_col3),
     Column4 = as.numeric(coloc_col4), 
     totalprotein3 = sum(as.numeric(coloc_col3), na.rm = TRUE),  # Sum values in coloc_col3
@@ -648,7 +649,7 @@ subgroup <- "Region"
 propo_data_col3 <- cal_proportions(binned_data_coloc, "Column3", "totalprotein3", group, subgroup)
 propo_data_col4 <- cal_proportions(binned_data_coloc, "Column4", "totalprotein4", group, subgroup)
 
-#Apply mean and proportion
+#Apply mean and proportion for binned protein colocalization
 mean_data_col3 <- cal_mean(binned_data_coloc, "Column3", group, subgroup)
 mean_data_col4 <- cal_mean(binned_data_coloc, "Column4", group, subgroup)
 
@@ -775,6 +776,10 @@ plot_binned_bar_tracts <- function(summary_data, column_number, f_test_label) {
   # Convert Region column to a factor to ensure it has levels
   summary_data$Region <- as.factor(summary_data$Region)
   
+  #Force reorganize order to match bins and clean bin_keywords to remove 'na' and duplicates
+  bin_keywords_clean <- unique(bin_keywords[bin_keywords != "na"])
+  summary_data$Bins = factor(summary_data$Bins, levels = bin_keywords_clean)
+  
   # Debugging code to check levels and subgroups
   #print("Levels of Region in summary_data:")
   #print(levels(summary_data$Region))
@@ -801,7 +806,7 @@ plot_binned_bar_tracts <- function(summary_data, column_number, f_test_label) {
           plot.subtitle = element_text(size = 25),
           axis.title.x = element_text(size = 25),
           axis.title.y = element_text(size = 25),
-          axis.text = element_text(size = 20),      
+          axis.text = element_text(size = 35),      
           legend.key.size = unit(1, 'cm'),
           legend.text = element_text(size = 18), 
           legend.title = element_text(size = 18),
@@ -1087,6 +1092,17 @@ anova_and_plot <- function(bin_data_lengths, sum_data_lengths, output_folder, co
     # Do nothing and move to the next part of the script
     print("No extension needed for bin_data_lengths")
   }
+
+  # Check and adjust bin_data_lengths
+  if (rows_bin < max_length) {
+    bin_data_lengths <- rbind(bin_data_lengths, data.frame(Bins_mean = rep(NA, max_length - rows_sum), 
+                                                               Mean = rep(NA, max_length - rows_sum), 
+                                                               SE = rep(NA, max_length - rows_sum)))
+    print("Extended bin_data_lengths with NA rows")
+  } else if (rows_bin == max_length) {
+    # Do nothing and move to the next part of the script
+    print("No extension needed for bin_data_lengths")
+  }
   
   # Check and adjust sum_data_lengths
   if (rows_sum < max_length) {
@@ -1172,7 +1188,7 @@ anova_and_plot <- function(bin_data_lengths, sum_data_lengths, output_folder, co
   
   # Select the correct columns based on actual column names
   if (all(c("diff", "p adj") %in% colnames(tukey_out))) {
-    # Reference the first column (Sheet_Comparison) for mrc-wt, cds-wt, etc.
+    # Reference the first column (Sheet_Comparison) for protein-protein eg. mrc-wt, cds-wt, etc.
     tukey_out <- tukey_out[, c("Sheet_Comparison", "diff", "p adj")]
   } else {
     warning("Expected columns 'diff' and 'p adj' not found in TukeyHSD results.")
@@ -1212,17 +1228,21 @@ anova_and_plot <- function(bin_data_lengths, sum_data_lengths, output_folder, co
   # print(dim(bin_data_lengths))
   # print("Column names of bin_data_lengths:")
   # print(names(bin_data_lengths))
-  # print("First few rows of bin_data_lengths:")
-  # print(head(bin_data_lengths))
+   print("First few rows of bin_data_lengths:")
+   print(head(bin_data_lengths))
   
   # Debugging: Print the structure of sum_data_lengths (for plotting)
   # print("Structure of sum_data_lengths:")
   # print(str(sum_data_lengths))
   #  print(colnames(sum_data_lengths))
   #  print(head(sum_data_lengths$Mean))
-  #  print("First few rows of sum_data_lengths:")
-  #  print(head(sum_data_lengths))
+    print("First few rows of sum_data_lengths:")
+    print(head(sum_data_lengths))
   
+  # Force the correct order for x-axis and ensure bin_keywords has no duplicates or NA/"na" entries when used as levels
+  clean_bins <- unique(bin_keywords[!is.na(bin_keywords) & bin_keywords != "na"])
+  sum_data_lengths$Bins_mean <- factor(sum_data_lengths$Bins_mean, levels = clean_bins)
+
   # Calculate the maximum y value for setting the ylim
   max_y <- max(sum_data_lengths$Mean + sum_data_lengths$SE, na.rm = TRUE) * 1.3
   
@@ -1241,7 +1261,8 @@ anova_and_plot <- function(bin_data_lengths, sum_data_lengths, output_folder, co
           plot.subtitle = element_text(size = 25),
           axis.title.x = element_text(size = 25),
           axis.title.y = element_text(size = 25),
-          axis.text = element_text(size = 20),      
+          axis.text = element_text(size = 20), 
+          axis.text.x = element_text(margin = margin(0, 0.5, 0, 0.5, "cm")),     
           legend.key.size = unit(1, 'cm'),
           legend.text = element_text(size = 18), 
           legend.title = element_text(size = 18),
@@ -1281,7 +1302,7 @@ binned_summary_v_plot_channel_4 <- anova_and_plot(binned_data_lengths_4, summary
 
 # Save the workbook
 saveWorkbook(wb, outfile, overwrite = TRUE)
-cat("Parameters and threshold results saved to", outfile)
+cat("Done! Parameters and threshold results saved to", outfile)
 
 # Clear Environment for a fresh start on analysis!
 rm(list = ls())
