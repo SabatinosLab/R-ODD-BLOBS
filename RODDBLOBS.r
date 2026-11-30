@@ -1,24 +1,26 @@
-#Last updated: June 8, 2026 by KCheng
+#Last updated: Oct 19, 2026 by KCheng
 
 #READ ME
 #This code is used to interpret fiber data based on user-defined arguments (thresholding etc.)
 #This version is compatible with excel data inputs, as well as and excel outputs
-#Please review the code  on lines 31- 71 for "#NEED INPUT", these are user-defined arguments that require your input, however there are placeholder values in place, and some are optional.
-#On lines 25-34, are code for installing certain packages, these are only done *once* and you *MUST* install before using, please comment them out using "#"" before the line once you're done
+#Please review the code  on lines 41- 75 for "#NEED INPUT", these are user-defined arguments that require your input, however there are placeholder values in place, and some are optional.
+#On lines 12-23, are code for installing certain packages, these are only done *once* and you *MUST* install before using, please comment them out using "#"" before the line once you're done
+#
+#
 
 
 ###PART 1- The Once in the (computer's) lifetime Downloads ###
 
 #WHEN YOU FINISH INSTALLING IT ONCE (THE FIRST TIME YOU RUN IT),ADD A "#" INFRONT OF THE LINE OF CODE THAT SAYS "1st TIME ONLY"
 #Install packages (only once ever)
-#install.packages(c('readxl','openxlsx','ggplot2','dplyr', 'tidyr', 'grid','multcomp', 'multcompView', 'rlang', 'broom'); #1st TIME ONLY
+#install.packages(c('readxl','openxlsx','ggplot2','dplyr', 'tidyr', 'grid','multcomp', 'multcompView', 'rlang', 'broom', 'tidyverse'); #1st TIME ONLY
 
 #If you have Windows (only once ever)
 #install.packages('installr'); #1st TIME ONLY
 
-#install.Rtools(); ##must have PATH to Rtools()
+#install.Rtools(); ##must have PATH to Rtools() + 1st TIME ONLY
 #set PATH to Rtools(, (only once ever)
-#Sys.setenv(R_ZIPCMD= "C:/Program Files/Rtools/bin/zip"); #NEEDINPUT, choose file path + 1st TIME ONLY
+#Sys.setenv(R_ZIPCMD= "C:/Program Files/Rtools/bin/zip"); #NEEDINPUT, optionally choose file path (currently generic path) + 1st TIME ONLY
 
 
 ###PART 2- The Set Up (this part needs your participation, or not...) ###
@@ -33,13 +35,14 @@ library(multcomp)
 library(multcompView)
 library(rlang)
 library(broom)
+library(tidyverse)
 
 # User-input parameters
 xlstart_row <- 6 # NEEDINPUT, choose starting row
 
 DNA_thres_a <- 100 # NEEDINPUT, choose DNA threshold
-tract_thres_b <- 300 # NEEDINPUT, choose tract threshold
-prot1_thres_c <- 400 # NEED INPUT, choose protein 1 threshold
+tract_thres_b <- 200 # NEEDINPUT, choose tract threshold
+prot1_thres_c <- 300 # NEED INPUT, choose protein 1 threshold
 prot2_thres_d <- 300 # NEED INPUT, choose protein 2 threshold
 
 Smooth_it_1 <- 3 # NEED INPUT, choose smoothing value for DNA 
@@ -47,19 +50,19 @@ Smooth_it_2 <- 3 # NEED INPUT, choose smoothing value for tracts
 Smooth_it_3 <- 4 # NEED INPUT, choose smoothing value for protein 1
 Smooth_it_4 <- 4 # NEED INPUT, choose smoothing value for protein 2
 
-unrep_fork <- 10 # NEED INPUT, choose a the amount of unreplicated pixels that would be included in the fork
-rep_fork <- 10 # NEED INPUT, choose a the amount of replicated pixels that would be included in the fork
+unrep_fork <- 2 # NEED INPUT, choose the amount of unreplicated pixels that would be included in the fork
+rep_fork <- 2 # NEED INPUT, choose the amount of replicated pixels that would be included in the fork
 
 #NOTE: These are your bins, if you want to group different sheets (eg. replicates), you can do so here! If you don't want to set bins or you have less than 6 bins, use "NA" to fill the rest of the inputs bins.
 bin_1 <- 'wt' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
-bin_2 <- 'mrc' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
-bin_3 <- 'cds' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
+bin_2 <- 'cds' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
+bin_3 <- 'mrc' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
 bin_4 <- 'na' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
 bin_5 <- 'na' #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
 #bin_6 <- "more bins?" #NEED INPUT, if you want to bin your experiments, input a keyword that is common to all the experiments within quotations (eg. "wt")
 
 outfilename <- "Output file.xlsx" # NEED INPUT, choose output file name
-output_folder <- "C:/Users/path/Desktop/Output_Folder" # NEED INPUT, choose the folder path to store all outputs +add an "/Output_Folder" at the end
+output_folder <- "C:/Users/Keren/Desktop/Output_Folder" # NEED INPUT, choose the folder path to store all outputs +add an "/Output_Folder" at the end
 dir.create(output_folder, showWarnings = FALSE) # Create the output folder if it doesn't exist
 outfile <- file.path(output_folder, outfilename)
 
